@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>🔎 Search <span class="gradient-text">Results</span></h1>
+        <p>
+            {% if query %}
+            Results for "<strong>{{ query }}</strong>"
+            {% else %}
+            Type a keyword to search blogs
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <form class="hero-search" action="{% url 'blog:search' %}" method="get">
+            <input type="search" name="q" value="{{ query }}" placeholder="Search by title, author, content or category..." aria-label="Search">
+            <button type="submit" class="btn btn-primary btn-lg">Search</button>
+        </form>
+
+        {% if query %}
+        <div class="search-summary">
+            Found <strong>{{ count }}</strong> result{{ count|pluralize }} for "<strong>{{ query }}</strong>"
+        </div>
+
+        {% if results %}
+        <div class="blog-grid">
+            {% for blog in results %}
+                {% include 'blog/includes/blog_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-emoji">😕</div>
+            <h3>No results found</h3>
+            <p>We couldn't find any blogs matching "<strong>{{ query }}</strong>". Please try different keywords.</p>
+            <a href="{% url 'blog:blog_list' %}" class="btn btn-primary">Browse All Blogs</a>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-emoji">🔍</div>
+            <h3>Search BlogVerse</h3>
+            <p>Search by blog title, content, author name or category to find what you're looking for.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

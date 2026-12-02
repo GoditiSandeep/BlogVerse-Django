@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-text">
+            <span class="hero-badge">✨ Welcome to BlogVerse</span>
+            <h1>Write. Read.<br><span class="gradient-text">Inspire.</span> Repeat.</h1>
+            <p>Discover thousands of colourful stories, ideas and insights shared by creators around the world. Join the community and let your voice be heard.</p>
+            <div class="hero-actions">
+                {% if user.is_authenticated %}
+                <a href="{% url 'blog:blog_create' %}" class="btn btn-light btn-lg">✍️ Write a Blog</a>
+                {% else %}
+                <a href="{% url 'blog:register' %}" class="btn btn-light btn-lg">🚀 Get Started Free</a>
+                {% endif %}
+                <a href="{% url 'blog:blog_list' %}" class="btn btn-ghost btn-lg">📚 Browse Blogs</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat"><strong>{{ total_blogs }}</strong><span>Blogs Published</span></div>
+                <div class="hero-stat"><strong>{{ total_users }}+</strong><span>Writers</span></div>
+                <div class="hero-stat"><strong>{{ categories|length }}</strong><span>Categories</span></div>
+            </div>
+        </div>
+        <div class="hero-illustration" aria-hidden="true">
+            <div class="float-card c1">💡 Ideas</div>
+            <div class="float-card c2">✏️ Create</div>
+            <div class="float-card c3">❤️ Inspire</div>
+            <div class="float-card c4">🚀 Share</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Categories ===== -->
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <h2>Browse by <span class="gradient-text">Category</span></h2>
+            <p>Find your favourite topics</p>
+        </div>
+        <div class="category-grid">
+            {% for cat in categories %}
+            <a href="{% url 'blog:category_blogs' cat.slug %}" class="category-card">
+                <span class="category-icon">{{ cat.icon }}</span>
+                <span class="category-name">{{ cat.name }}</span>
+                <span class="category-count">{{ cat.blog_total }} blog{{ cat.blog_total|pluralize }}</span>
+            </a>
+            {% empty %}
+            <p class="empty-text">Categories are being added soon.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== Latest Blogs ===== -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <h2>Latest <span class="gradient-text">Blogs</span></h2>
+            <p>Fresh stories from our creators</p>
+            <a href="{% url 'blog:blog_list' %}" class="btn btn-outline btn-sm">View All →</a>
+        </div>
+        <div class="blog-grid">
+            {% for blog in latest_blogs %}
+                {% include 'blog/includes/blog_card.html' %}
+            {% empty %}
+            <p class="empty-text">No blogs published yet. Be the first to write one! 🎉</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== Featured + Popular ===== -->
+<section class="section">
+    <div class="container featured-wrap">
+        <div class="featured-col">
+            <div class="section-head left">
+                <h2>🔥 Popular <span class="gradient-text">Blogs</span></h2>
+                <p>Most loved right now</p>
+            </div>
+            {% for blog in popular_blogs %}
+            <a href="{% url 'blog:blog_detail' blog.slug %}" class="popular-item">
+                <span class="popular-rank">{{ forloop.counter }}</span>
+                <div class="popular-content">
+                    <span class="category-badge small">{{ blog.category.name }}</span>
+                    <h4>{{ blog.title }}</h4>
+                    <span class="popular-meta">❤️ {{ blog.like_count }} · {{ blog.created_at|timesince_short }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <p class="empty-text">No popular blogs yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="featured-col">
+            <div class="section-head left">
+                <h2>⭐ Featured <span class="gradient-text">Blogs</span></h2>
+                <p>Hand-picked highlights</p>
+            </div>
+            {% for blog in featured %}
+            <a href="{% url 'blog:blog_detail' blog.slug %}" class="popular-item featured">
+                {% if blog.image %}
+                <img src="{{ blog.image.url }}" alt="{{ blog.title }}" class="popular-thumb">
+                {% else %}
+                <div class="popular-thumb fallback">📷</div>
+                {% endif %}
+                <div class="popular-content">
+                    <span class="category-badge small">{{ blog.category.name }}</span>
+                    <h4>{{ blog.title }}</h4>
+                    <span class="popular-meta">❤️ {{ blog.like_count }} · {{ blog.created_at|timesince_short }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <p class="empty-text">Featured blogs are on the way.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta">
+    <div class="container cta-inner">
+        <h2>Ready to share your story?</h2>
+        <p>Join thousands of writers on BlogVerse today — it's free and takes less than a minute.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'blog:blog_create' %}" class="btn btn-light btn-lg">✍️ Write Your First Blog</a>
+        {% else %}
+        <a href="{% url 'blog:register' %}" class="btn btn-light btn-lg">✨ Create Free Account</a>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>About <span class="gradient-text">BlogVerse</span></h1>
+        <p>The story behind our colourful blogging community</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container-narrow">
+        <div class="about-card">
+            <div class="empty-emoji">💜</div>
+            <h2>Where stories come alive</h2>
+            <p>BlogVerse is a modern blogging platform built with <strong>Python</strong> and <strong>Django</strong>. Our mission is to give everyone a beautiful, safe and joyful place to write, share and discover stories.</p>
+            <p>Whether you're passionate about <strong>technology, education, travel</strong> or <strong>lifestyle</strong>, BlogVerse is your home to express yourself and connect with readers around the world.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <span>✍️</span>
+                <h3>Easy Writing</h3>
+                <p>A simple, distraction-free editor lets you publish blogs in minutes.</p>
+            </div>
+            <div class="feature-card">
+                <span>❤️</span>
+                <h3>Community Love</h3>
+                <p>Like and comment on blogs to show your support for fellow writers.</p>
+            </div>
+            <div class="feature-card">
+                <span>🔍</span>
+                <h3>Smart Search</h3>
+                <p>Find exactly what you're looking for by title, author, content or category.</p>
+            </div>
+            <div class="feature-card">
+                <span>🔐</span>
+                <h3>Safe & Secure</h3>
+                <p>Built on Django's battle-tested security features to keep your data safe.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container cta-inner">
+        <h2>Become part of the story</h2>
+        <p>Join BlogVerse today and start sharing your voice.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'blog:blog_create' %}" class="btn btn-light btn-lg">✍️ Start Writing</a>
+        {% else %}
+        <a href="{% url 'blog:register' %}" class="btn btn-light btn-lg">✨ Join Free</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

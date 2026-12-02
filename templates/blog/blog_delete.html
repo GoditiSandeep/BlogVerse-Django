@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Delete Blog{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container-narrow">
+        <div class="delete-card">
+            <div class="empty-emoji">🗑️</div>
+            <h1>Delete this blog?</h1>
+            <p>You are about to permanently delete <strong>"{{ blog.title }}"</strong>. This action cannot be undone.</p>
+
+            <div class="blog-card mini">
+                <div class="blog-card-body">
+                    <span class="category-badge">{{ blog.category.name }}</span>
+                    <h3>{{ blog.title }}</h3>
+                    <p class="blog-card-excerpt">{{ blog.excerpt|truncatechars:100 }}</p>
+                </div>
+            </div>
+
+            <form method="post" class="form-actions center">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg">🗑️ Yes, Delete It</button>
+                <a href="{% url 'blog:blog_detail' blog.slug %}" class="btn btn-ghost btn-lg">Cancel</a>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>{% if blog %}✏️ Edit <span class="gradient-text">Blog</span>{% else %}✍️ Write a <span class="gradient-text">Blog</span>{% endif %}</h1>
+        <p>{% if blog %}Update your story below{% else %}Share your ideas with the world{% endif %}</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container-narrow">
+        <form method="post" enctype="multipart/form-data" class="card-form" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="form-hint">{{ field.help_text }}</small>{% endif %}
+                {% if field.errors %}
+                <div class="form-errors">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    {% if blog %}💾 Save Changes{% else %}🚀 Publish Blog{% endif %}
+                </button>
+                <a href="{% if blog %}{% url 'blog:blog_detail' blog.slug %}{% else %}{% url 'blog:blog_list' %}{% endif %}" class="btn btn-ghost btn-lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

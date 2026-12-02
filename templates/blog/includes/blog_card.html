@@ -1,0 +1,36 @@
+{% load custom_tags %}
+<article class="blog-card">
+    <a href="{% url 'blog:blog_detail' blog.slug %}" class="blog-card-media">
+        {% if blog.image %}
+        <img src="{{ blog.image.url }}" alt="{{ blog.title }}" loading="lazy">
+        {% else %}
+        <div class="blog-card-fallback">📷</div>
+        {% endif %}
+        <span class="category-badge">{{ blog.category.icon }} {{ blog.category.name }}</span>
+    </a>
+    <div class="blog-card-body">
+        <div class="blog-card-meta">
+            <a href="{% url 'blog:profile' blog.author.username %}" class="author-chip">
+                {% if blog.author.profile.avatar %}
+                <img src="{{ blog.author.profile.avatar.url }}" alt="{{ blog.author.username }}">
+                {% else %}
+                <span class="avatar-placeholder avatar-tiny">{{ blog.author.username|first|upper }}</span>
+                {% endif %}
+                <span>{{ blog.author.username }}</span>
+            </a>
+            <span class="blog-date" title="{{ blog.created_at }}">{{ blog.created_at|timesince_short }}</span>
+        </div>
+        <h3 class="blog-card-title">
+            <a href="{% url 'blog:blog_detail' blog.slug %}">{{ blog.title }}</a>
+        </h3>
+        <p class="blog-card-excerpt">{{ blog.excerpt|truncatechars:130 }}</p>
+        <div class="blog-card-footer">
+            <div class="blog-stats">
+                <span class="stat">❤️ {{ blog.like_count }}</span>
+                <span class="stat">💬 {{ blog.comment_count }}</span>
+                <span class="stat">👁️ {{ blog.views }}</span>
+            </div>
+            <a href="{% url 'blog:blog_detail' blog.slug %}" class="btn btn-primary btn-sm">Read More →</a>
+        </div>
+    </div>
+</article>

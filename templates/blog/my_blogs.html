@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% block title %}My Blogs{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>📝 My <span class="gradient-text">Blogs</span></h1>
+        <p>Manage all the blogs you've written</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="dashboard-actions" style="justify-content:flex-start;margin-bottom:2rem;">
+            <a href="{% url 'blog:blog_create' %}" class="btn btn-primary">✍️ Write New Blog</a>
+        </div>
+
+        {% if blogs %}
+        <div class="blog-grid">
+            {% for blog in blogs %}
+                {% include 'blog/includes/blog_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-emoji">🖋️</div>
+            <h3>You haven't written any blogs yet</h3>
+            <p>Start sharing your ideas with the world — it only takes a minute.</p>
+            <a href="{% url 'blog:blog_create' %}" class="btn btn-primary btn-lg">✍️ Write Your First Blog</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="empty-state">
+            <div class="empty-emoji">😵</div>
+            <h1>404 — Page Not Found</h1>
+            <p>Oops! The page you're looking for doesn't exist or may have been moved.</p>
+            <a href="{% url 'blog:home' %}" class="btn btn-primary btn-lg">🏠 Back to Home</a>
+            <a href="{% url 'blog:blog_list' %}" class="btn btn-ghost btn-lg">📚 Browse Blogs</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

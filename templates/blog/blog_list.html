@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% block title %}All Blogs{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>📚 Explore <span class="gradient-text">Blogs</span></h1>
+        <p>Browse all stories, ideas and insights from our community</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Filters -->
+        <div class="filter-bar">
+            <form class="filter-search" action="{% url 'blog:blog_list' %}" method="get">
+                <input type="search" name="q" value="{{ query }}" placeholder="Search blogs..." aria-label="Search">
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            </form>
+            <div class="filter-sorts">
+                <a href="?{% if query %}q={{ query }}&{% endif %}sort=latest" class="chip {% if sort == 'latest' %}active{% endif %}">Newest</a>
+                <a href="?{% if query %}q={{ query }}&{% endif %}sort=popular" class="chip {% if sort == 'popular' %}active{% endif %}">Most Liked</a>
+                <a href="?{% if query %}q={{ query }}&{% endif %}sort=oldest" class="chip {% if sort == 'oldest' %}active{% endif %}">Oldest</a>
+            </div>
+        </div>
+
+        <!-- Category pills -->
+        <div class="category-pills">
+            <a href="{% url 'blog:blog_list' %}" class="pill {% if not current_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="?category={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}" class="pill {% if current_category.slug == cat.slug %}active{% endif %}">{{ cat.icon }} {{ cat.name }}</a>
+            {% endfor %}
+        </div>
+
+        {% if query %}
+        <div class="search-summary">
+            Showing results for "<strong>{{ query }}</strong>"{% if current_category %} in <strong>{{ current_category.name }}</strong>{% endif %} — <strong>{{ blogs|length }}</strong> found.
+        </div>
+        {% endif %}
+
+        <!-- Results -->
+        {% if blogs %}
+        <div class="blog-grid">
+            {% for blog in blogs %}
+                {% include 'blog/includes/blog_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-emoji">🔍</div>
+            <h3>No results found</h3>
+            <p>We couldn't find any blogs matching your search. Try different keywords or explore all blogs.</p>
+            <a href="{% url 'blog:blog_list' %}" class="btn btn-primary">Browse All Blogs</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

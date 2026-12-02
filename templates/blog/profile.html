@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% block title %}{{ profile_user.username }}'s Profile{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container-narrow">
+        <div class="profile-card">
+            <div class="profile-cover"></div>
+            <div class="profile-body">
+                <div class="profile-avatar-wrap">
+                    {% if profile_user.profile.avatar %}
+                    <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}" class="profile-avatar">
+                    {% else %}
+                    <span class="avatar-placeholder profile-avatar">{{ profile_user.username|first|upper }}</span>
+                    {% endif %}
+                </div>
+
+                <h1>{{ profile_user.username }}</h1>
+                <p class="profile-email">{{ profile_user.email }}</p>
+                {% if profile_user.profile.location %}
+                <p class="profile-location">📍 {{ profile_user.profile.location }}</p>
+                {% endif %}
+                {% if profile_user.profile.bio %}
+                <p class="profile-bio">{{ profile_user.profile.bio }}</p>
+                {% endif %}
+                <p class="profile-joined">Joined {{ profile_user.date_joined|date:"F Y" }}</p>
+
+                <div class="profile-stats">
+                    <div><strong>{{ blogs|length }}</strong><span>Blogs</span></div>
+                    <div><strong>{{ total_likes }}</strong><span>Likes</span></div>
+                    <div><strong>{{ total_comments }}</strong><span>Comments</span></div>
+                </div>
+
+                {% if user == profile_user %}
+                <a href="{% url 'blog:profile_edit' %}" class="btn btn-primary">⚙️ Edit Profile</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <h2>Blogs by <span class="gradient-text">{{ profile_user.username }}</span></h2>
+            <p>{{ blogs|length }} blog{{ blogs|length|pluralize }} published</p>
+        </div>
+        {% if blogs %}
+        <div class="blog-grid">
+            {% for blog in blogs %}
+                {% include 'blog/includes/blog_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-emoji">📭</div>
+            <h3>No blogs yet</h3>
+            <p>{{ profile_user.username }} hasn't published any blogs yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

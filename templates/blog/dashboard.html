@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-header dashboard-header">
+    <div class="container">
+        <div class="dashboard-greet">
+            <a href="{% url 'blog:profile' user.username %}" class="avatar-xl">
+                {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+                {% else %}
+                <span class="avatar-placeholder">{{ user.username|first|upper }}</span>
+                {% endif %}
+            </a>
+            <div>
+                <h1>Hello, <span class="gradient-text">{{ user.username }}</span> 👋</h1>
+                <p>Welcome to your dashboard. Here's what's happening with your blogs.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon" style="--c:#6366f1">📝</span>
+                <strong>{{ total_blogs }}</strong>
+                <span>Total Blogs</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon" style="--c:#ec4899">❤️</span>
+                <strong>{{ total_likes }}</strong>
+                <span>Total Likes</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon" style="--c:#10b981">💬</span>
+                <strong>{{ total_comments }}</strong>
+                <span>Total Comments</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon" style="--c:#f59e0b">👁️</span>
+                <strong>{{ total_views }}</strong>
+                <span>Total Views</span>
+            </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="dashboard-actions">
+            <a href="{% url 'blog:blog_create' %}" class="btn btn-primary btn-lg">✍️ Create Blog</a>
+            <a href="{% url 'blog:my_blogs' %}" class="btn btn-outline btn-lg">📝 My Blogs</a>
+            <a href="{% url 'blog:profile_edit' %}" class="btn btn-outline btn-lg">⚙️ Edit Profile</a>
+        </div>
+
+        <div class="dashboard-cols">
+            <!-- My blogs -->
+            <div class="dashboard-col">
+                <div class="section-head left">
+                    <h2>My <span class="gradient-text">Blogs</span></h2>
+                </div>
+                {% if my_blogs %}
+                <div class="mini-blog-list">
+                    {% for blog in my_blogs %}
+                    <div class="mini-blog">
+                        <div class="mini-blog-info">
+                            <span class="category-badge small">{{ blog.category.name }}</span>
+                            <a href="{% url 'blog:blog_detail' blog.slug %}"><h4>{{ blog.title }}</h4></a>
+                            <span class="popular-meta">❤️ {{ blog.like_count }} · 💬 {{ blog.comment_count }} · {{ blog.created_at|timesince_short }}</span>
+                        </div>
+                        <div class="mini-blog-actions">
+                            <a href="{% url 'blog:blog_edit' blog.slug %}" class="btn btn-outline btn-xs">Edit</a>
+                            <a href="{% url 'blog:blog_delete' blog.slug %}" class="btn btn-danger btn-xs">Delete</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state small">
+                    <p>You haven't written any blogs yet.</p>
+                    <a href="{% url 'blog:blog_create' %}" class="btn btn-primary btn-sm">Write your first blog</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent activity -->
+            <div class="dashboard-col">
+                <div class="section-head left">
+                    <h2>Recent <span class="gradient-text">Blogs</span></h2>
+                </div>
+                {% if recent_blogs %}
+                <div class="mini-blog-list">
+                    {% for blog in recent_blogs %}
+                    <div class="mini-blog">
+                        <div class="mini-blog-info">
+                            <span class="category-badge small">{{ blog.category.name }}</span>
+                            <a href="{% url 'blog:blog_detail' blog.slug %}"><h4>{{ blog.title }}</h4></a>
+                            <span class="popular-meta">✍️ {{ blog.author.username }} · ❤️ {{ blog.like_count }} · {{ blog.created_at|timesince_short }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-text">No recent blogs from other authors.</p>
+                {% endif %}
+
+                <div class="section-head left" style="margin-top:2rem;">
+                    <h2>My <span class="gradient-text">Comments</span></h2>
+                </div>
+                {% if recent_comments %}
+                <div class="mini-comment-list">
+                    {% for c in recent_comments %}
+                    <a href="{% url 'blog:blog_detail' c.blog.slug %}" class="mini-comment">
+                        <p>"{{ c.content|truncatechars:60 }}"</p>
+                        <span>on {{ c.blog.title }} · {{ c.created_at|timesince_short }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-text">No comments yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

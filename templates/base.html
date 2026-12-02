@@ -1,0 +1,146 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BlogVerse{% endblock %} | BlogVerse</title>
+    <meta name="description" content="BlogVerse — a modern, colourful blogging platform built with Python & Django.">
+    <link rel="icon" href="{% static 'css/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ===== Top Navigation ===== -->
+<header class="navbar" id="navbar">
+    <div class="container nav-inner">
+        <a href="{% url 'blog:home' %}" class="brand">
+            <span class="brand-badge">📝</span>
+            <span class="brand-text">Blog<em>Verse</em></span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav-menu" id="navMenu">
+            <ul class="nav-links">
+                <li><a href="{% url 'blog:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+                <li><a href="{% url 'blog:blog_list' %}" class="{% if request.resolver_match.url_name == 'blog_list' %}active{% endif %}">Blogs</a></li>
+                <li class="has-dropdown">
+                    <a href="#" class="drop-trigger">Categories <span class="caret">▾</span></a>
+                    <ul class="dropdown">
+                        {% for cat in nav_categories %}
+                        <li><a href="{% url 'blog:category_blogs' cat.slug %}">{{ cat.icon }} {{ cat.name }}</a></li>
+                        {% empty %}
+                        <li><a href="{% url 'blog:blog_list' %}">All Blogs</a></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li><a href="{% url 'blog:about' %}">About</a></li>
+            </ul>
+
+            <form class="nav-search" action="{% url 'blog:search' %}" method="get">
+                <input type="search" name="q" placeholder="Search blogs..." aria-label="Search" required>
+                <button type="submit" aria-label="Search">🔍</button>
+            </form>
+
+            <div class="nav-auth">
+                {% if user.is_authenticated %}
+                <a href="{% url 'blog:blog_create' %}" class="btn btn-primary btn-sm">✍️ Write a Blog</a>
+                <div class="user-menu">
+                    <button class="avatar-btn" id="avatarBtn" aria-label="Account menu">
+                        {% if user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="avatar-sm">
+                        {% else %}
+                        <span class="avatar-placeholder">{{ user.username|first|upper }}</span>
+                        {% endif %}
+                        <span class="caret">▾</span>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="user-dropdown-header">
+                            <strong>{{ user.username }}</strong>
+                            <span>{{ user.email }}</span>
+                        </div>
+                        <a href="{% url 'blog:dashboard' %}">📊 Dashboard</a>
+                        <a href="{% url 'blog:profile' user.username %}">👤 My Profile</a>
+                        <a href="{% url 'blog:profile_edit' %}">⚙️ Edit Profile</a>
+                        <a href="{% url 'blog:my_blogs' %}">📝 My Blogs</a>
+                        <form method="post" action="{% url 'blog:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-btn">🚪 Logout</button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'blog:login' %}" class="btn btn-outline btn-sm">Login</a>
+                <a href="{% url 'blog:register' %}" class="btn btn-primary btn-sm">Sign Up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!-- ===== Messages ===== -->
+{% if messages %}
+<div class="container message-stack">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}" role="alert">
+        <span>{{ message }}</span>
+        <button class="alert-close" aria-label="Close">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+    <div class="container footer-grid">
+        <div class="footer-col">
+            <h4>📝 BlogVerse</h4>
+            <p>A modern, colourful blogging platform built with Python and Django. Write, share and explore amazing stories.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="{% url 'blog:home' %}">Home</a></li>
+                <li><a href="{% url 'blog:blog_list' %}">All Blogs</a></li>
+                <li><a href="{% url 'blog:about' %}">About Us</a></li>
+                <li><a href="{% url 'blog:blog_create' %}">Write a Blog</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Categories</h4>
+            <ul>
+                {% for cat in nav_categories|slice:":5" %}
+                <li><a href="{% url 'blog:category_blogs' cat.slug %}">{{ cat.icon }} {{ cat.name }}</a></li>
+                {% empty %}
+                <li><a href="{% url 'blog:blog_list' %}">Browse All</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Get Started</h4>
+            {% if user.is_authenticated %}
+            <a href="{% url 'blog:blog_create' %}" class="btn btn-primary btn-block">✍️ Write a Blog</a>
+            {% else %}
+            <a href="{% url 'blog:register' %}" class="btn btn-primary btn-block">Join BlogVerse</a>
+            {% endif %}
+            <p class="footer-tagline">✨ Share your voice with the world</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container">
+            <p>© {% now "Y" %} BlogVerse · Built with 💜 using <strong>Python & Django</strong></p>
+        </div>
+    </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
